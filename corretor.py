@@ -1,131 +1,193 @@
 """
+EP2 - Projeto e Análise de Algoritmos
+Corretor ortográfico por distância de Levenshtein (Programação Dinâmica)
+
 Alvaro Tardin - 832252
 Guilherme Nakaharada - 832292
+Vídeo: https://COLOQUE-O-LINK-AQUI
+
+Lê um texto, procura cada palavra no dicionário e, para as que não estão
+nele, sugere as 3 palavras mais próximas.
+Uso: python corretor.py br-utf8.txt entrada.txt saida.txt
 """
 
 import re
 import sys
-from collections import defaultdict
+
 
 def carregarDicionario(caminho):
+    """Lê o dicionário e devolve o conjunto de palavras em minúsculas.
+    Linhas vazias e entradas que não são só letras são descartadas."""
     palavras = set()
-    with open(caminho, "r", encoding="utf-8-sig", newline="") as f:
-        for linha in f:
-            p = linha.strip().lower()
-            if p and p.isalpha():
-                palavras.add(p)
+    with open(caminho, "r", encoding="utf-8-sig", newline="") as arquivo:
+        for linha in arquivo:
+            palavra = linha.strip().lower()
+            if palavra != "" and palavra.isalpha():
+                palavras.add(palavra)
     return palavras
 
-_QUEBRA = re.compile(r"\r\n|\n|\r")
 
 def extrairPalavras(texto):
-    resultado = []
-    for num_linha, linha in enumerate(_QUEBRA.split(texto), start=1):
-        n = len(linha)
+    """Devolve triplas (linha, coluna, palavra) em ordem de leitura.
+    Linha e coluna começam em 1 e a palavra mantém a grafia original."""
+    palavras = []
+    # Aceita quebras de linha CRLF, LF e CR
+    linhas = re.split(r"\r\n|\n|\r", texto)
+
+    for numero_linha, linha in enumerate(linhas, start=1):
         i = 0
-        while i < n:
+        while i < len(linha):
             if linha[i].isalpha():
-                ini = i
-                while i < n and linha[i].isalpha():
+                # Uma palavra é uma sequência maximal de letras
+                inicio = i
+                while i < len(linha) and linha[i].isalpha():
                     i += 1
-                resultado.append((num_linha, ini + 1, linha[ini:i]))
+                palavra = linha[inicio:i]
+                palavras.append((numero_linha, inicio + 1, palavra))
             else:
                 i += 1
-    return resultado
+    return palavras
+
 
 def distanciaLevenshtein(a, b):
-    m, n = len(a), len(b)
+    """Distância de Levenshtein entre a e b, por Programação Dinâmica."""
+    m = len(a)
+    n = len(b)
+
+    # D[i][j] = distância entre os i primeiros caracteres de a e os
+    # j primeiros caracteres de b. A tabela tem (m+1) linhas e (n+1) colunas.
     D = [[0] * (n + 1) for _ in range(m + 1)]
 
+    # Casos básicos: coluna 0 (i remoções) e linha 0 (j inserções)
     for i in range(m + 1):
         D[i][0] = i
     for j in range(n + 1):
         D[0][j] = j
 
+    # Preenche linha por linha, da esquerda para a direita. Assim as células
+    # de cima, da esquerda e da diagonal já estão prontas.
     for i in range(1, m + 1):
-        ai = a[i - 1]
-        Di = D[i]
-        Dc = D[i - 1]
         for j in range(1, n + 1):
-            custo = 0 if ai == b[j - 1] else 1
-            remocao = Dc[j] + 1
-            insercao = Di[j - 1] + 1
-            diagonal = Dc[j - 1] + custo
-            melhor = remocao
-            if insercao < melhor:
-                melhor = insercao
-            if diagonal < melhor:
-                melhor = diagonal
-            Di[j] = melhor
+            # a_i é a[i-1] e b_j é b[j-1]
+            if a[i - 1] == b[j - 1]:
+                custo_substituicao = 0
+            else:
+                custo_substituicao = 1
+
+            remocao = D[i - 1][j] + 1          # remove a_i
+            insercao = D[i][j - 1] + 1         # insere b_j
+            substituicao = D[i - 1][j - 1] + custo_substituicao  # mantém ou troca
+
+            D[i][j] = min(remocao, insercao, substituicao)
+
     return D[m][n]
 
-_cache_buckets = {}
 
-def _buckets_por_tamanho(dicionario):
-    chave = (id(dicionario), len(dicionario))
-    if chave not in _cache_buckets:
-        b = defaultdict(list)
-        for p in dicionario:
-            b[len(p)].append(p)
-        _cache_buckets.clear()
-        _cache_buckets[chave] = (b, max(b) if b else 0)
-    return _cache_buckets[chave]
+# O dicionário é o mesmo em todas as chamadas de sugerirCorrecoes,
+# então o agrupamento por comprimento é feito uma vez só e guardado aqui.
+_cache_agrupamento = {"dicionario": None, "grupos": None}
+
+
+def agruparPorComprimento(dicionario):
+    """Devolve um dict {comprimento: lista das palavras com esse comprimento}."""
+    if _cache_agrupamento["dicionario"] is not dicionario:
+        grupos = {}
+        for palavra in dicionario:
+            comprimento = len(palavra)
+            if comprimento not in grupos:
+                grupos[comprimento] = []
+            grupos[comprimento].append(palavra)
+        _cache_agrupamento["dicionario"] = dicionario
+        _cache_agrupamento["grupos"] = grupos
+    return _cache_agrupamento["grupos"]
+
 
 def sugerirCorrecoes(palavra, dicionario, k=3):
-    buckets, maxlen = _buckets_por_tamanho(dicionario)
-    m = len(palavra)
-    melhores = []
-    pior = None
+    """Devolve até k pares (candidata, distancia), em ordem crescente de
+    distância e, nos empates, pela ordem padrão de strings do Python."""
+    grupos = agruparPorComprimento(dicionario)
+    tamanho_palavra = len(palavra)
+    maior_comprimento = 0
+    if grupos:
+        maior_comprimento = max(grupos)
 
-    for delta in range(0, max(m, maxlen) + 1):
-        if pior is not None and delta > pior:
+    melhores = []           # pares (distancia, candidata) ordenados, no máximo k
+    pior_distancia = None   # maior distância entre as k melhores
+
+    # Poda: a distância é pelo menos |len(palavra) - len(candidata)|.
+    # Visitamos os comprimentos em ordem crescente dessa diferença e paramos
+    # quando ela passa da pior distância entre as k melhores. Se for igual,
+    # ainda olhamos, porque um empate pode ser decidido pela ordem das strings.
+    for diferenca in range(max(tamanho_palavra, maior_comprimento) + 1):
+        if pior_distancia is not None and diferenca > pior_distancia:
             break
-        for tam in {m - delta, m + delta}:
-            if tam < 0 or tam not in buckets:
+
+        comprimentos = [tamanho_palavra - diferenca]
+        if diferenca > 0:
+            comprimentos.append(tamanho_palavra + diferenca)
+
+        for comprimento in comprimentos:
+            if comprimento not in grupos:
                 continue
-            for cand in buckets[tam]:
-                d = distanciaLevenshtein(palavra, cand)
-                if pior is not None and d > pior:
-                    continue
-                par = (d, cand)
-                if len(melhores) < k or par < melhores[-1]:
+            for candidata in grupos[comprimento]:
+                distancia = distanciaLevenshtein(palavra, candidata)
+                par = (distancia, candidata)
+
+                if len(melhores) < k:
                     melhores.append(par)
                     melhores.sort()
-                    if len(melhores) > k:
-                        melhores.pop()
-                    if len(melhores) == k:
-                        pior = melhores[-1][0]
-    return [(c, d) for d, c in melhores]
+                elif par < melhores[-1]:
+                    melhores[-1] = par
+                    melhores.sort()
+
+                if len(melhores) == k:
+                    pior_distancia = melhores[-1][0]
+
+    sugestoes = []
+    for distancia, candidata in melhores:
+        sugestoes.append((candidata, distancia))
+    return sugestoes
+
+
+def escreverRelatorio(caminho, total_palavras, desconhecidas):
+    """Grava o relatório em UTF-8, com quebras de linha LF."""
+    with open(caminho, "w", encoding="utf-8", newline="\n") as saida:
+        saida.write("TOTAL_PALAVRAS %d\n" % total_palavras)
+        saida.write("TOTAL_DESCONHECIDAS %d\n" % len(desconhecidas))
+        for linha, coluna, original, sugestoes in desconhecidas:
+            saida.write("%d %d %s %d\n" % (linha, coluna, original, len(sugestoes)))
+            for candidata, distancia in sugestoes:
+                saida.write("%s %d\n" % (candidata, distancia))
+
 
 def main(argv):
     if len(argv) != 4:
         print("Uso: python corretor.py br-utf8.txt entrada.txt saida.txt")
         return 1
-    caminho_dic, caminho_ent, caminho_sai = argv[1], argv[2], argv[3]
+    caminho_dicionario = argv[1]
+    caminho_entrada = argv[2]
+    caminho_saida = argv[3]
 
-    dicionario = carregarDicionario(caminho_dic)
-    with open(caminho_ent, "r", encoding="utf-8-sig", newline="") as f:
-        texto = f.read()
+    dicionario = carregarDicionario(caminho_dicionario)
+    with open(caminho_entrada, "r", encoding="utf-8-sig", newline="") as arquivo:
+        texto = arquivo.read()
 
     palavras = extrairPalavras(texto)
-    cache = {}
+
+    # Sugestões já calculadas, por palavra em minúsculas
+    cache_sugestoes = {}
     desconhecidas = []
     for linha, coluna, original in palavras:
-        minus = original.lower()
-        if minus in dicionario:
+        minuscula = original.lower()
+        if minuscula in dicionario:
             continue
-        if minus not in cache:
-            cache[minus] = sugerirCorrecoes(minus, dicionario, 3)
-        desconhecidas.append((linha, coluna, original, cache[minus]))
+        if minuscula not in cache_sugestoes:
+            cache_sugestoes[minuscula] = sugerirCorrecoes(minuscula, dicionario, 3)
+        desconhecidas.append((linha, coluna, original, cache_sugestoes[minuscula]))
 
-    with open(caminho_sai, "w", encoding="utf-8", newline="\n") as out:
-        out.write("TOTAL_PALAVRAS %d\n" % len(palavras))
-        out.write("TOTAL_DESCONHECIDAS %d\n" % len(desconhecidas))
-        for linha, coluna, original, sugs in desconhecidas:
-            out.write("%d %d %s %d\n" % (linha, coluna, original, len(sugs)))
-            for cand, dist in sugs:
-                out.write("%s %d\n" % (cand, dist))
+    escreverRelatorio(caminho_saida, len(palavras), desconhecidas)
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv))

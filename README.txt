@@ -63,6 +63,8 @@ coincide exatamente com a saída apresentada no enunciado.
 ---------------------------------------------------------------------
 3. ORGANIZAÇÃO DO CÓDIGO
 ---------------------------------------------------------------------
+Todo o programa está em corretor.py, nesta ordem:
+
   carregarDicionario(caminho)   lê o dicionário, aplica strip e lower,
                                 descarta linhas vazias e entradas que não
                                 são só letras, elimina repetições (set).
@@ -70,12 +72,21 @@ coincide exatamente com a saída apresentada no enunciado.
                                 ordem de leitura; separa o texto em linhas
                                 (CRLF, LF ou CR) e percorre cada linha
                                 agrupando letras consecutivas (str.isalpha).
-  distanciaLevenshtein(a, b)    Programação Dinâmica com tabela completa.
-  sugerirCorrecoes(p, dic, k)   devolve até k pares (candidata, distância).
+  distanciaLevenshtein(a, b)    Programação Dinâmica com tabela completa D
+                                de (m+1) x (n+1) (seção 4).
+  agruparPorComprimento(dic)    auxiliar: devolve um dict {comprimento:
+                                lista de palavras}. O resultado fica guardado
+                                e o agrupamento é feito uma vez só.
+  sugerirCorrecoes(p, dic, k)   devolve até k pares (candidata, distância),
+                                usando o agrupamento e a poda da seção 5.
+  escreverRelatorio(...)        auxiliar: grava o relatório em UTF-8 com LF.
   main                          verifica se cada palavra (em minúsculas)
                                 está no dicionário; se não estiver, obtém as
-                                sugestões (reaproveitadas via cache) e
-                                escreve o relatório.
+                                sugestões (reaproveitadas via cache) e chama
+                                escreverRelatorio.
+
+O script testes/rodar_testes.py fica separado e só executa o corretor.py
+como um programa externo, do mesmo jeito que na linha de comando.
 
 
 ---------------------------------------------------------------------
@@ -158,17 +169,21 @@ Quando delta é IGUAL à pior distância, ainda avaliamos a candidata, pois um
 empate pode ser decidido pela ordem lexicográfica. Toda distância
 efetivamente calculada usa a nossa distanciaLevenshtein (PD com tabela
 completa); a poda apenas evita chamadas desnecessárias.
-Verificação: para 19 palavras variadas, o resultado com a poda foi
-idêntico ao da busca exaustiva sobre todo o dicionário.
+Verificação: para 40 palavras curtas (30 palavras do dicionário com uma
+ou duas operações aleatórias e 10 sequências aleatórias de letras), o
+resultado com a poda foi idêntico ao da busca exaustiva sobre todo o
+dicionário.
 
 Otimização 2 - cache. Para cada palavra distinta em minúsculas, as
 sugestões são calculadas uma única vez; todas as ocorrências aparecem no
 relatório (cada uma em seu bloco, com sua linha e coluna originais).
 
-Seleção das k melhores: mantemos uma lista de no máximo k+1 pares
-(distância, candidata), ordenada a cada inserção. Como k = 3 é constante,
-cada inserção custa O(1) (tuplas comparadas em tempo proporcional ao
-comprimento das strings).
+Seleção das k melhores: mantemos uma lista de no máximo k pares
+(distância, candidata), sempre ordenada. Enquanto ela tem menos de k
+pares, a candidata entra direto; depois, só entra se o par for menor que
+o último, que é substituído, e a lista é reordenada. Como k = 3 é
+constante, cada inserção custa O(1) (tuplas comparadas em tempo
+proporcional ao comprimento das strings).
 
 
 ---------------------------------------------------------------------
@@ -229,7 +244,7 @@ Espaço:
 Efeito prático das otimizações: sem poda, uma palavra desconhecida exigiria
 calcular distância contra todas as ~261 mil entradas; com a poda, palavras
 que têm vizinhas muito próximas (ex.: "cnta", "aquu") avaliam apenas
-candidatas de comprimentos próximos e terminam em centésimos de segundo.
+candidatas de comprimentos próximos e terminam em menos de 0,2 segundo.
 Palavras muito diferentes de qualquer entrada (ex.: sequências aleatórias
 longas) são o pior caso e levam alguns segundos cada. O cache evita
 recalcular palavras repetidas.
@@ -256,14 +271,15 @@ recalcular palavras repetidas.
 ---------------------------------------------------------------------
 8. USO DE FERRAMENTAS DE INTELIGÊNCIA ARTIFICIAL
 ---------------------------------------------------------------------
-[REVISAR ESTE TEXTO: deve descrever exatamente o que o grupo fez.]
+O grupo usou o Claude (Anthropic), pelo Claude Code, como apoio para:
+  - revisar e reorganizar o corretor.py para ficar mais legível;
+  - montar a bateria de testes por arquivo e o script rodar_testes.py;
+  - gerar as saídas esperadas com um programa de referência independente
+    (busca exaustiva em todo o dicionário);
+  - revisar este README;
+  - preparar os slides no Canva, com imagens do próprio código e da
+    execução do programa.
 
-Foi utilizado o assistente Claude (Anthropic) como apoio no
-desenvolvimento: [ex.: geração de uma primeira versão do corretor.py, da
-bateria de testes por arquivo, do programa de referência usado para gerar
-as saídas esperadas, das verificações contra busca exaustiva e do rascunho
-deste README]. O grupo revisou, testou e compreende todo o código e a
-análise entregues.
-
-Não foi utilizada IA para gerar ou manipular o vídeo (imagem e voz dos
-integrantes). [Informar também se IA foi usada na preparação de slides.]
+Não foi usada IA para gerar ou manipular o vídeo (imagem e voz dos
+integrantes). O grupo revisou, testou e entende todo o código e a análise
+entregues.
