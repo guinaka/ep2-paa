@@ -4,7 +4,7 @@ Corretor ortográfico por distância de Levenshtein (Programação Dinâmica)
 
 Alvaro Tardin - 832252
 Guilherme Nakaharada - 832292
-Vídeo: https://COLOQUE-O-LINK-AQUI
+Vídeo: https://www.youtube.com/watch?v=x-Oe4ac-QFU
 
 Lê um texto, procura cada palavra no dicionário e, para as que não estão
 nele, sugere as 3 palavras mais próximas.
