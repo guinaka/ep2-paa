@@ -3,8 +3,8 @@
 Ritmo de referência: 140 palavras por minuto.
 
 - Guilherme Nakaharada (RA 832292): 808 palavras, cerca de 5:46 min (slides 1 a 7)
-- Alvaro Tardin (RA 832252): 780 palavras, cerca de 5:34 min (frase na capa e slides 8 a 14)
-- Total: 1588 palavras, cerca de 11:21 min
+- Alvaro Tardin (RA 832252): 833 palavras, cerca de 5:57 min (frase na capa e slides 8 a 14)
+- Total: 1641 palavras, cerca de 11:43 min
 
 A demonstração (slide 13) usa os prints de uma execução real. Se quiserem rodar ao vivo, o comando é o mesmo: python corretor.py br-utf8.txt entrada.txt saida.txt.
 
@@ -46,36 +46,48 @@ Quem fala: Guilherme | Palavras: 147 | Tempo estimado: 1:03
 [Guilherme] Este é o código da distanciaLevenshtein. Na linha 59 a tabela D é criada com m mais 1 linhas e n mais 1 colunas. As linhas 62 a 65 são os casos básicos. Nas linhas 69 e 70, os dois laços percorrem a tabela linha por linha, da esquerda para a direita. Como a string do Python começa no índice zero, a_i é a de i menos 1, e b_j é b de j menos 1. Das linhas 72 a 75 sai o custo c de i, j. As linhas 77 a 79 calculam as três opções da recorrência, e na linha 81 a gente pega o mínimo. A linha 83 devolve D de m, n. Cada célula é visitada uma vez e a tabela inteira fica na memória, então tempo e espaço são theta de m mais 1 vezes n mais 1. Agora o Alvaro continua.
 
 ## Slide 8: Lendo o dicionário e o texto
-Quem fala: Alvaro | Palavras: 118 | Tempo estimado: 0:51
+Quem fala: Alvaro | Palavras: 143 | Tempo estimado: 1:01
 
-[Alvaro] Obrigado, Guilherme. A função carregarDicionario lê o arquivo linha por linha. Na linha 24 a gente aplica strip e lower. Na linha 25 descartamos linhas vazias e entradas que não são só letras, com isalpha. Tudo vai para um set, que elimina repetições e deixa a consulta rápida. Na extrairPalavras, a linha 35 divide o texto em linhas, aceitando CRLF, LF ou CR. Uma palavra é uma sequência maximal de letras: quando achamos uma letra, avançamos enquanto isalpha for verdadeiro. Qualquer outro caractere separa palavras, então guarda-chuva vira guarda e chuva. Na linha 46 guardamos a tripla com linha, coluna e palavra original. A coluna é inicio mais 1, porque começa em 1 e conta caracteres, não bytes.
+[Alvaro] Obrigado, Guilherme. A função carregarDicionario lê o arquivo uma linha de cada vez. Em cada linha a gente tira os espaços das pontas e passa tudo para minúsculas. Se a linha ficou vazia, ou se tem algo que não é letra, ela é descartada. O resto vai para um set, que já elimina as repetições e deixa a busca bem rápida.
+
+Depois vem a extrairPalavras. Primeiro ela separa o texto em linhas, aceitando a quebra de linha do Windows e a do Linux. Aí ela percorre cada linha procurando letras. Quando acha uma, continua andando enquanto ainda for letra, e isso forma uma palavra. Espaço, número, hífen e pontuação separam as palavras, então guarda-chuva vira duas. Para cada palavra a gente guarda a linha, a coluna e o jeito que ela estava escrita. A coluna começa em 1 e conta caracteres, não bytes.
 
 ## Slide 9: Gerando sugestões com poda
-Quem fala: Alvaro | Palavras: 142 | Tempo estimado: 1:01
+Quem fala: Alvaro | Palavras: 165 | Tempo estimado: 1:11
 
-[Alvaro] O jeito direto de sugerir seria calcular a distância contra as 261 mil palavras. A gente usa uma poda que não muda o resultado. Cada operação muda o comprimento em no máximo 1, então a distância é pelo menos a diferença de comprimentos. Agrupamos o dicionário por comprimento uma vez só e, na linha 121, visitamos os grupos em ordem crescente dessa diferença. Na linha 122, se já temos três candidatas e a diferença passou da pior distância entre elas, nenhuma outra pode entrar, e paramos. Se for igual, ainda olhamos, porque pode haver empate decidido pela ordem das strings. Na linha 133, toda distância vem da nossa função de PD. A lista melhores guarda pares distância e candidata, ordenados, então o desempate sai na ordem padrão do Python. Testamos com 40 palavras, e o resultado foi idêntico ao da busca exaustiva.
+[Alvaro] Agora as sugestões. O jeito mais direto seria calcular a distância para cada uma das 261 mil palavras do dicionário. Só que dá para evitar boa parte dessas contas. Cada operação muda o tamanho da palavra em no máximo uma letra. Então a distância nunca é menor que a diferença de tamanho entre as duas palavras.
+
+Por isso a gente separa o dicionário por tamanho. Começamos pelas palavras do mesmo tamanho, depois as que têm uma letra a mais ou a menos, depois duas, e assim por diante. Quando já temos três candidatas e a diferença de tamanho passa da pior distância entre elas, nenhuma palavra que falta consegue entrar, e a busca para. Se a diferença for igual, a gente ainda olha, porque pode haver um empate decidido pela ordem alfabética.
+
+Toda distância continua sendo calculada pela nossa PD. A poda só pula contas que não mudariam o resultado, e a gente conferiu isso em 40 palavras: deu igual à busca completa em todas.
 
 ## Slide 10: Programa principal e cache
-Quem fala: Alvaro | Palavras: 89 | Tempo estimado: 0:38
+Quem fala: Alvaro | Palavras: 74 | Tempo estimado: 0:32
 
-[Alvaro] No main, para cada palavra, a linha 181 passa para minúsculas e a linha 182 verifica no dicionário antes de pedir sugestões. Se não está, olhamos o cache da linha 178, indexado pela palavra em minúsculas, e só chamamos sugerirCorrecoes se ela ainda não foi calculada. Mesmo assim, na linha 186, cada ocorrência entra no relatório com a sua linha, coluna e grafia original. Então uma palavra repetida aparece várias vezes, mas a busca é feita uma vez só. No fim, a linha 188 grava o relatório em UTF-8.
+[Alvaro] Aqui está o main. Para cada palavra do texto, a gente passa para minúsculas e primeiro verifica se ela está no dicionário. Só quando ela não está é que pedimos sugestões. E tem um cache: se a mesma palavra aparecer de novo, reaproveitamos o que já foi calculado. Mesmo assim, cada ocorrência entra no relatório com a sua linha, a sua coluna e a grafia original. No final, o relatório é gravado em UTF-8.
 
 ## Slide 11: Complexidade
-Quem fala: Alvaro | Palavras: 172 | Tempo estimado: 1:14
+Quem fala: Alvaro | Palavras: 182 | Tempo estimado: 1:18
 
-[Alvaro] Agora a complexidade. T é o número de caracteres do texto, P as ocorrências de palavras, U as desconhecidas e U linha as desconhecidas distintas. N é o número de palavras do dicionário e S a soma dos comprimentos delas. m e n são os comprimentos comparados, e k é 3. Carregar o dicionário custa O de S. Percorrer o texto custa O de T. Consultar as palavras no set custa O de T esperado. Uma distância custa theta de m mais 1 vezes n mais 1. Para uma palavra desconhecida, no pior caso comparamos com o dicionário todo, o que dá O de m mais 1 vezes S mais N. A poda ajuda muito na prática, mas não muda o pior caso. Com o cache, o total é O de S mais T mais U linha vezes m máximo mais 1 vezes S mais N. No espaço, a tabela é liberada a cada chamada, o dicionário ocupa O de S, o agrupamento O de N e o texto O de T.
+[Alvaro] Agora a complexidade. T é o tamanho do texto, N é o número de palavras do dicionário e S é a soma dos tamanhos delas. U linha é o número de palavras desconhecidas diferentes, e m e n são os tamanhos das duas palavras comparadas.
+
+Carregar o dicionário custa O de S. Percorrer o texto custa O de T, e procurar as palavras no set também fica em O de T, em média. Uma distância custa theta de m mais um vezes n mais um, que é o tamanho da tabela.
+
+A parte cara são as sugestões. No pior caso, uma palavra é comparada com o dicionário inteiro, e isso dá O de m mais um vezes S mais N. A poda ajuda muito na prática, mas não muda esse pior caso. Como o cache calcula cada palavra uma vez só, o total fica O de S mais T mais U linha vezes m máximo mais um vezes S mais N.
+
+Na memória, a tabela é descartada depois de cada cálculo. O que fica é o dicionário, o texto e o cache.
 
 ## Slide 12: Testes
-Quem fala: Alvaro | Palavras: 91 | Tempo estimado: 0:39
+Quem fala: Alvaro | Palavras: 97 | Tempo estimado: 0:42
 
-[Alvaro] Montamos 16 casos de teste, todos com o br-utf8.txt original. Eles cobrem texto vazio, sem letras, todo reconhecido, linhas vazias, maiúsculas, acentos, pontuação, separadores, tabulações, palavra repetida, as três operações, combinações, empates, CRLF, o exemplo do enunciado e arquivo sem quebra final. O rodar_testes.py executa o corretor e compara cada saída byte a byte com a esperada. Ele também confere totais, posições, ordem, s igual a 3, candidatas repetidas e linhas em branco. As saídas esperadas vieram de um programa de referência separado, com busca exaustiva. Resultado: 16 testes, 0 falhas.
+[Alvaro] Para testar, a gente montou 16 casos, todos com o dicionário original. Eles cobrem o que o enunciado pede, como texto vazio, acentos, pontuação, palavra repetida e empates. Também colocamos quebra de linha do Windows e o próprio exemplo do enunciado. O rodar_testes.py executa o corretor em cada caso e compara a saída, byte a byte, com a esperada. Ele também confere os totais, as posições, a ordem das sugestões e se tem candidata repetida. As saídas esperadas vieram de um programa separado, que compara com o dicionário inteiro, sem poda. No fim, os 16 testes passam.
 
 ## Slide 13: Demonstração
-Quem fala: Alvaro | Palavras: 103 | Tempo estimado: 0:44
+Quem fala: Alvaro | Palavras: 101 | Tempo estimado: 0:43
 
-[Alvaro] Agora uma execução. À esquerda está a entrada: o poema do enunciado, com três erros. Rodamos python corretor.py br-utf8.txt entrada.txt saida.txt. À direita está a saída: 17 palavras e 4 desconhecidas. Palmeirass, na linha 1, coluna 17, sugere palmeiras com distância 1, por remoção. Cnta, na linha 2, coluna 6, sugere anta, canta e cata, todas com distância 1; canta sai por inserção. Aquu, na linha 3, coluna 14, sugere aqui com distância 1, por substituição. E Sabiá, na linha 2, coluna 13, está escrita certo, mas sabiá não está no dicionário, então aparece como desconhecida. Essa saída é igual à do enunciado.
+[Alvaro] E aqui está uma execução. Do lado esquerdo está a entrada, que é o poema do enunciado com três erros, e o comando que a gente rodou. Do lado direito está a saída. O texto tem 17 palavras, e 4 não estão no dicionário. Palmeirass, com dois s, sugere palmeiras, com uma remoção. Cnta sugere anta, canta e cata, todas a uma operação de distância, e canta é a inserção do a. Aquu sugere aqui, trocando o u pelo i. E Sabiá aparece mesmo estando certa, porque sabiá em minúsculas não está no dicionário. Essa saída é igual à do enunciado.
 
 ## Slide 14: Uso de IA e encerramento
-Quem fala: Alvaro | Palavras: 57 | Tempo estimado: 0:24
+Quem fala: Alvaro | Palavras: 63 | Tempo estimado: 0:27
 
-[Alvaro] Sobre inteligência artificial: usamos o Claude, da Anthropic, pelo Claude Code, para revisar e reorganizar o código, montar os testes e o script, gerar as saídas esperadas com o programa de referência e preparar estes slides no Canva. Não usamos IA no vídeo. Imagem e voz são nossas. Revisamos e entendemos todo o código. Obrigado pela atenção.
+[Alvaro] Por último, o uso de IA. A gente usou o Claude, da Anthropic, pelo Claude Code, para revisar e organizar o código, montar os testes e as saídas esperadas e preparar estes slides no Canva. No vídeo não teve IA nenhuma: a imagem e a voz são nossas. E a gente revisou e entende todo o código que está entregando. Obrigado pela atenção.

@@ -42,7 +42,7 @@ type saida.txt
 | Quem | Slides | Palavras | Tempo estimado |
 |---|---|---|---|
 | Guilherme | 1 a 7 | 808 | cerca de 5:46 |
-| Alvaro | frase na capa + 8 a 14 | 780 | cerca de 5:34 |
+| Alvaro | frase na capa + 8 a 14 | 833 | cerca de 5:57 |
 
 A estimativa usa 140 palavras por minuto. Se um de vocês fala mais rápido, ensaiem uma vez com cronômetro: abaixo de 5 minutos, falem com mais calma nos slides de código (7, 9 e 10).
 
