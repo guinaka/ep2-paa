@@ -1,0 +1,6 @@
+TOTAL_PALAVRAS 1
+TOTAL_DESCONHECIDAS 1
+1 1 aquu 3
+aqui 1
+acua 2
+acue 2

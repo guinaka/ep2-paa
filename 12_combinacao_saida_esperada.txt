@@ -1,0 +1,38 @@
+TOTAL_PALAVRAS 9
+TOTAL_DESCONHECIDAS 9
+1 1 xyzxyz 3
+xadrez 4
+acidez 5
+afixa 5
+1 8 abcdefg 3
+abade 3
+abades 3
+abadessa 4
+1 16 qwertyuiop 3
+ofertório 5
+ofertórios 5
+aberto 6
+2 1 kkk 3
+a 3
+aba 3
+ac 3
+2 5 zzz 3
+azo 2
+dez 2
+diz 2
+2 9 bbbb 3
+baba 2
+babe 2
+babo 2
+3 1 casaaa 3
+casaca 1
+casada 1
+casara 1
+3 8 caz 3
+cai 1
+cal 1
+caí 1
+3 12 gaatoo 3
+gaiato 2
+gaiatos 2
+garoo 2

@@ -1,0 +1,18 @@
+TOTAL_PALAVRAS 4
+TOTAL_DESCONHECIDAS 4
+1 1 casaa 3
+casa 1
+casaca 1
+casada 1
+1 7 gatoo 3
+garoo 1
+gato 1
+gatos 1
+3 3 cnta 3
+anta 1
+canta 1
+cata 1
+4 1 aquu 3
+aqui 1
+acua 2
+acue 2

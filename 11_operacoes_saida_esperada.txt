@@ -1,0 +1,38 @@
+TOTAL_PALAVRAS 9
+TOTAL_DESCONHECIDAS 9
+1 1 palmeirass 3
+palmeiras 1
+palmeira 2
+baleeiras 3
+1 12 cnta 3
+anta 1
+canta 1
+cata 1
+1 17 aquu 3
+aqui 1
+acua 2
+acue 2
+2 1 casaa 3
+casa 1
+casaca 1
+casada 1
+2 7 cas 3
+as 1
+cai 1
+cais 1
+2 11 cesa 3
+acesa 1
+casa 1
+ceda 1
+3 1 gatoo 3
+garoo 1
+gato 1
+gatos 1
+3 7 gat 3
+gata 1
+gato 1
+a 2
+3 11 gito 3
+agito 1
+cito 1
+dito 1

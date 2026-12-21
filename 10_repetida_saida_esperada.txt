@@ -1,0 +1,34 @@
+TOTAL_PALAVRAS 9
+TOTAL_DESCONHECIDAS 8
+1 1 casaa 3
+casa 1
+casaca 1
+casada 1
+1 7 casaa 3
+casa 1
+casaca 1
+casada 1
+1 13 casaa 3
+casa 1
+casaca 1
+casada 1
+2 1 gatoo 3
+garoo 1
+gato 1
+gatos 1
+3 1 casaa 3
+casa 1
+casaca 1
+casada 1
+3 9 gatoo 3
+garoo 1
+gato 1
+gatos 1
+4 1 Gatoo 3
+garoo 1
+gato 1
+gatos 1
+4 7 GATOO 3
+garoo 1
+gato 1
+gatos 1

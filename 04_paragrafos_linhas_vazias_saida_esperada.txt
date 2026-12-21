@@ -1,0 +1,14 @@
+TOTAL_PALAVRAS 10
+TOTAL_DESCONHECIDAS 3
+1 10 paragrafo 3
+parágrafo 1
+paraguaio 2
+parágrafos 2
+5 9 paragrafo 3
+parágrafo 1
+paraguaio 2
+parágrafos 2
+5 19 xyzw 3
+azo 3
+coza 3
+coze 3

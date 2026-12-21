@@ -1,0 +1,14 @@
+TOTAL_PALAVRAS 10
+TOTAL_DESCONHECIDAS 3
+1 1 voce 3
+coce 1
+doce 1
+roce 1
+1 10 coraçao 3
+coração 1
+cloração 2
+coação 2
+2 1 nao 3
+ao 1
+na 1
+nabo 1

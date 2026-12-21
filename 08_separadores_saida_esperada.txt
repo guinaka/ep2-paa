@@ -1,0 +1,54 @@
+TOTAL_PALAVRAS 17
+TOTAL_DESCONHECIDAS 13
+1 1 gatoo 3
+garoo 1
+gato 1
+gatos 1
+1 9 casaa 3
+casa 1
+casaca 1
+casada 1
+1 15 gatoo 3
+garoo 1
+gato 1
+gatos 1
+1 21 casaa 3
+casa 1
+casaca 1
+casada 1
+2 1 abc 3
+aba 1
+ac 1
+bc 1
+2 5 def 3
+de 1
+dei 1
+der 1
+2 9 x 3
+a 1
+d 1
+e 1
+2 11 y 3
+a 1
+d 1
+e 1
+2 14 gatoo 3
+garoo 1
+gato 1
+gatos 1
+2 20 gatoo 3
+garoo 1
+gato 1
+gatos 1
+2 27 rock 3
+roca 1
+roce 1
+boca 2
+2 32 n 3
+a 1
+d 1
+e 1
+2 34 roll 3
+rola 1
+role 1
+rolo 1
