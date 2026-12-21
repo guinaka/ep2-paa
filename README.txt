@@ -4,7 +4,7 @@ Corretor ortográfico com distância de Levenshtein
 Alvaro Tardin - 832252
 Guilherme Nakaharada - 832292
 
-Vídeo: https://COLOQUE-O-LINK-AQUI
+Vídeo: https://www.youtube.com/watch?v=x-Oe4ac-QFU
 
 
 == Arquivos ==
