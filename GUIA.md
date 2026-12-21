@@ -61,7 +61,7 @@ Um aviso honesto sobre o item 3: o enunciado diz "é obrigatório demonstrar pel
 Troquem `https://COLOQUE-O-LINK-AQUI` pelo link real em dois lugares:
 
 - `corretor.py`, linha 7
-- `README.txt`, linha 4
+- `README.txt`, linha 7
 
 Depois:
 

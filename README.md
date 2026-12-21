@@ -19,7 +19,7 @@ Slides da apresentação (Canva): https://www.canva.com/d/fi8fxqnZYQFFM98
 2. Publicar o vídeo (YouTube não listado serve).
 3. Trocar `https://COLOQUE-O-LINK-AQUI` pelo link do vídeo:
    - `corretor.py`, linha 7
-   - `README.txt`, linha 4
+   - `README.txt`, linha 7
 4. Rodar `python testes/rodar_testes.py` uma última vez e conferir `16 teste(s), 0 falha(s)`.
 5. Fazer commit e push dessa alteração.
 6. Opcional: no slide 2 do Canva, igualar a fonte dos subtítulos dos cartões.
