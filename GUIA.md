@@ -16,8 +16,8 @@ Este arquivo diz o que está pronto, o que falta vocês fazerem e em que ordem.
 
 Slides no Canva:
 
-- Editar: https://www.canva.com/d/0Do50BeBok1d_ei
-- Visualizar: https://www.canva.com/d/-vIB6bxRneMkm9g
+- Editar: https://www.canva.com/d/rl2ZdvbUtiXNCe8
+- Visualizar: https://www.canva.com/d/fi8fxqnZYQFFM98
 
 ## 2. Conferir em 1 minuto
 
