@@ -41,8 +41,8 @@ type saida.txt
 
 | Quem | Slides | Palavras | Tempo estimado |
 |---|---|---|---|
-| Alvaro | 1 a 7 | 808 | cerca de 5:46 |
-| Guilherme | frase na capa + 8 a 14 | 780 | cerca de 5:34 |
+| Guilherme | 1 a 7 | 808 | cerca de 5:46 |
+| Alvaro | frase na capa + 8 a 14 | 780 | cerca de 5:34 |
 
 A estimativa usa 140 palavras por minuto. Se um de vocês fala mais rápido, ensaiem uma vez com cronômetro: abaixo de 5 minutos, falem com mais calma nos slides de código (7, 9 e 10).
 
@@ -52,7 +52,7 @@ A estimativa usa 140 palavras por minuto. Se um de vocês fala mais rápido, ens
 2. Gravem com a câmera ligada. O enunciado exige que todos apareçam e se identifiquem (a fala da capa já faz isso).
 3. A demonstração está no slide 13, com prints de uma execução real (mesma entrada e saída do enunciado), e o slide 12 mostra os testes passando. Assim não é preciso gravar a tela.
 
-Um aviso honesto sobre o item 3: o enunciado diz "é obrigatório demonstrar pelo menos uma execução do programa, mostrando a entrada utilizada e a saída produzida". Os prints mostram exatamente isso, mas um professor mais rígido pode esperar ver o programa rodando. Se quiserem eliminar esse risco, gastem uns 20 segundos depois do slide 13 rodando os três comandos da seção 2 no terminal. Cabe no tempo do Guilherme.
+Um aviso honesto sobre o item 3: o enunciado diz "é obrigatório demonstrar pelo menos uma execução do programa, mostrando a entrada utilizada e a saída produzida". Os prints mostram exatamente isso, mas um professor mais rígido pode esperar ver o programa rodando. Se quiserem eliminar esse risco, gastem uns 20 segundos depois do slide 13 rodando os três comandos da seção 2 no terminal. Cabe no tempo do Alvaro.
 
 4. Publiquem o vídeo (YouTube não listado serve).
 
